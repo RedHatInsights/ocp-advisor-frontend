@@ -57,7 +57,7 @@
   "devDependencies": {
     "@babel/core": "7.29.17",
     "@babel/eslint-parser": "7.29.17",
-    "@babel/plugin-transform-runtime": "7.29.17",
+    "@babel/plugin-transform-runtime": "7.29.18",
     "@babel/preset-env": "7.29.17",
     "@babel/preset-react": "7.29.17",
     "@commitlint/cli": "20.5.3",
