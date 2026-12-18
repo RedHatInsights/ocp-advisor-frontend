@@ -1,5 +1,28 @@
 const { resolve } = require('path');
 const { sentryWebpackPlugin } = require('@sentry/webpack-plugin');
+const MinimizerPlugin = require('minimizer-webpack-plugin');
+
+const productionJavaScriptMinimizer = {
+  apply({ options }) {
+    if (options.mode !== 'production') {
+      return;
+    }
+
+    const { optimization } = options;
+    // Webpack 5.114's JavaScript minifier miscompiles the Markdown tokenizer.
+    optimization.minimizeOptions = {
+      ...optimization.minimizeOptions,
+      javascript: false,
+    };
+    optimization.minimizer = [
+      new MinimizerPlugin({
+        minify: MinimizerPlugin.terserMinify,
+        minimizerOptions: { compress: { passes: 2 } },
+      }),
+      ...(optimization.minimizer ?? ['...']),
+    ];
+  },
+};
 
 module.exports = {
   appUrl: '/openshift/insights/advisor',
@@ -17,6 +40,7 @@ module.exports = {
    */
   devtool: 'hidden-source-map',
   plugins: [
+    productionJavaScriptMinimizer,
     // Put the Sentry Webpack plugin after all other plugins
     ...(process.env.ENABLE_SENTRY
       ? [
